@@ -1,0 +1,126 @@
+
+{
+    "model_name": "Trustworthy AI-Based Smart Travel Planner and Itinerary Recommendation System",
+
+    "version": "1.0",
+
+    "project_type": "AI-Based Travel Recommendation System",
+
+    "purpose": {
+        "description": "The system recommends suitable travel destinations based on user budget, travel duration, number of people, interests and travel month.",
+        "objectives": [
+            "Recommend suitable tourist destinations.",
+            "Consider user budget and travel preferences.",
+            "Use destination ratings and scores.",
+            "Consider weather conditions and rain risk.",
+            "Provide understandable recommendation scores."
+        ]
+    },
+
+    "dataset": {
+        "file_name": "destination_features.csv",
+        "source": "Project destination dataset",
+        "geographical_scope": "India",
+        "features_used": [
+            "destination_id",
+            "destination",
+            "state",
+            "average_budget_inr",
+            "destination_score",
+            "category",
+            "rating",
+            "duration_hours",
+            "weather_score",
+            "rain_risk_score",
+            "month"
+        ],
+        "limitations": [
+            "The dataset does not contain demographic information.",
+            "The dataset does not contain actual tourist preference labels.",
+            "Some destination information may become outdated.",
+            "Dataset coverage may differ across states and categories."
+        ]
+    },
+
+    "methodology": {
+        "approach": "Weighted recommendation scoring",
+        "description": "Destinations are evaluated using budget suitability, destination score, rating, interest matching and weather suitability.",
+        "scoring_factors": {
+            "budget_suitability": "30%",
+            "destination_score": "25%",
+            "destination_rating": "15%",
+            "interest_matching": "15%",
+            "weather_suitability": "15%"
+        },
+        "recommendation_output": [
+            "Destination name",
+            "State",
+            "Destination category",
+            "Estimated budget",
+            "Destination rating",
+            "Recommendation score"
+        ]
+    },
+
+    "trustworthy_ai_evaluation": {
+        "data_validation": {
+            "module": "trust_validation.py",
+            "checks": [
+                "Missing values",
+                "Duplicate records",
+                "Required columns",
+                "Invalid numerical values",
+                "Recommendation score range"
+            ]
+        },
+
+        "fairness_evaluation": {
+            "module": "fairness_evaluation.py",
+            "method": "Geographical and destination-category distribution audit",
+            "checks": [
+                "State-wise recommendation distribution",
+                "Category-wise recommendation distribution",
+                "Comparison with dataset distribution"
+            ],
+            "limitation": "This audit does not establish demographic fairness."
+        },
+
+        "robustness_testing": {
+            "module": "robustness_testing.py",
+            "checks": [
+                "Zero budget",
+                "Negative travel duration",
+                "Zero travellers",
+                "Very small budget",
+                "Very large budget",
+                "Different travel months",
+                "Different user interests",
+                "Invalid month"
+            ]
+        }
+    },
+
+    "limitations": [
+        "Recommendations depend on the quality and coverage of the dataset.",
+        "Estimated costs may differ from actual travel expenses.",
+        "Weather information may not represent real-time conditions.",
+        "Recommendation scores are not guaranteed measures of tourist satisfaction.",
+        "Geographical distribution analysis cannot prove demographic fairness.",
+        "The weighted scoring method does not learn actual tourist preferences."
+    ],
+
+    "responsible_use": {
+        "transparency": "The system provides recommendation factors and scores.",
+        "fairness": "Geographical representation is audited without claiming demographic fairness.",
+        "reliability": "Dataset validation and robustness tests are performed.",
+        "user_control": "Users can change their budget, travel duration and interests.",
+        "recommendation_notice": "Recommendations are suggestions and should be checked against current travel conditions and prices."
+    },
+
+    "evaluation_results": {
+        "data_validation": "To be updated after testing",
+        "fairness_audit": "To be updated after testing",
+        "robustness_testing": "To be updated after testing",
+        "model_accuracy": "Not applicable unless a supervised prediction model is separately trained and evaluated"
+    }
+}

@@ -1,0 +1,10 @@
+Day,Destination_ID,State,District,Category,Destination_Duration_Hours,Start_Time,End_Time,Suitability_Score,Average_Budget_INR
+1,DST_E06,Delhi (NCT),East Delhi,Religious,3.0,09:00 AM,12:00 PM,76.49,3000
+1,DST_E03,Delhi (NCT),New Delhi,Historical,1.5,12:00 PM,01:30 PM,72.73,3000
+1,DST_E05,Delhi (NCT),South East Delhi,Religious,1.0,01:30 PM,02:30 PM,72.04,3000
+2,DST_E09,Delhi (NCT),New Delhi,Religious,1.0,09:00 AM,10:00 AM,70.73,3000
+2,DST_E04,Delhi (NCT),South East Delhi,Historical,1.75,10:00 AM,11:45 AM,70.53,3000
+2,DST_E02,Delhi (NCT),South Delhi,Historical,1.75,11:45 AM,01:30 PM,70.48,3000
+3,DST_E01,Delhi (NCT),Central Delhi,Historical,2.5,09:00 AM,11:30 AM,70.35,3000
+3,DST_E07,Delhi (NCT),Central Delhi,Religious,1.0,11:30 AM,12:30 PM,67.83,3000
+3,DST_E26,Delhi (NCT),New Delhi,Shopping,2.5,12:30 PM,03:00 PM,66.4,3000

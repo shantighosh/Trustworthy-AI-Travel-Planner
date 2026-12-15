@@ -1,0 +1,10 @@
+test_name,status,message
+Normal input,PASS,3 recommendations returned
+Small budget,PASS,3 recommendations returned
+Large budget,PASS,3 recommendations returned
+One traveller,PASS,3 recommendations returned
+Multiple travellers,PASS,3 recommendations returned
+Different month,PASS,3 recommendations returned
+Zero budget,PASS,"Input rejected: Budget, days and people must be positive."
+Negative budget,PASS,"Input rejected: Budget, days and people must be positive."
+Invalid month,PASS,3 recommendations returned

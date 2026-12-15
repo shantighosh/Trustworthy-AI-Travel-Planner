@@ -1,0 +1,16 @@
+{
+    "project": "Trustworthy AI Travel Planner",
+    "testing_module": "Model Testing and Evaluation",
+    "total_dataset_predictions": 6276,
+    "total_tests": 8,
+    "passed_tests": 8,
+    "failed_tests": 0,
+    "skipped_tests": 0,
+    "prediction_statistics": {
+        "minimum_score": 17.010701990597077,
+        "maximum_score": 76.63602079303013,
+        "average_score": 52.0142452797436,
+        "standard_deviation": 10.57308482586959
+    },
+    "methodology_note": "The Random Forest model approximates a manually defined suitability scoring formula. These tests check software and prediction behavior; they do not measure actual tourist satisfaction or preferences."
+}

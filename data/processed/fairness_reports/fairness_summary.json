@@ -1,0 +1,19 @@
+{
+    "project": "Trustworthy AI Travel Planner",
+    "audit_type": "Geographical and Category Distribution Audit",
+    "generated_at": "2026-12-16T01:13:26.353988",
+    "total_destinations": 523,
+    "total_states": 29,
+    "total_categories": 70,
+    "overall_average_score": 55.58,
+    "top_recommendation_threshold": 64.24,
+    "top_recommendation_percentage": 20,
+    "small_group_threshold": 5,
+    "limitations": [
+        "This audit examines geographical and category distribution.",
+        "It does not establish demographic fairness.",
+        "The dataset does not contain real tourist preference labels.",
+        "Different recommendation scores do not automatically indicate unfairness.",
+        "Small groups require careful interpretation."
+    ]
+}
