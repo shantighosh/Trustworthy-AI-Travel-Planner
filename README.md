@@ -56,27 +56,37 @@ The system recommends suitable tourist destinations and helps users create perso
 
 ## Project Structure
 
-```text
 Trustworthy-AI-Travel-Planner/
 │
 ├── backend/
 │   ├── main.py
 │   ├── auth.py
-│   ├── database.py
 │   ├── schemas.py
+│   ├── database.py          # Only if this file exists / is implemented
 │   └── requirements.txt
 │
 ├── frontend/
 │   ├── public/
 │   ├── src/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── MapView.jsx
+│   │   ├── Login.jsx
+│   │   └── Register.jsx
 │   ├── package.json
+│   ├── package-lock.json
 │   └── index.html
 │
 ├── data/
+│   ├── raw/
+│   └── processed/
+│       ├── destination_features.csv
+│       ├── fairness_reports/
+│       └── trust_reports/
 │
 ├── models/
-│   ├── recommendation_model.pkl
-│   └── model_card.json
+│   ├── recommendation_model.pkl  # Only if you have this model
+│   └── model_card.json           # Add when prepared
 │
 ├── notebooks/
 │
@@ -84,17 +94,17 @@ Trustworthy-AI-Travel-Planner/
 │   ├── recommendation_engine.py
 │   ├── explainability.py
 │   ├── trust_validation.py
-│   ├── robustness_testing.py
-│   └── other modules
+│   └── robustness_testing.py
 │
-├── test_recommendation.py
-├── test_explainability.py
-├── test_trust_validation.py
-├── test_robustness.py
+├── tests/
+│   ├── test_recommendation.py
+│   ├── test_explainability.py
+│   ├── test_trust_validation.py
+│   └── test_robustness.py
 │
 ├── README.md
+├── LICENSE
 └── .gitignore
-```
 
 ## Installation and Setup
 
