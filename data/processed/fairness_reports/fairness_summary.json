@@ -1,7 +1,7 @@
 {
     "project": "Trustworthy AI Travel Planner",
     "audit_type": "Geographical and Category Distribution Audit",
-    "generated_at": "2026-12-16T01:13:26.353988",
+    "generated_at": "2026-12-16T15:59:53.534501",
     "total_destinations": 523,
     "total_states": 29,
     "total_categories": 70,

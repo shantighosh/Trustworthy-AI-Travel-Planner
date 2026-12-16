@@ -23,8 +23,25 @@ class DestinationRecommendation(BaseModel):
     weather_score: float
     rain_risk_score: float
 
+    # New location fields
+    latitude: float
+    longitude: float
+
 
 class RecommendationResponse(BaseModel):
     message: str
     total_found: int
     recommendations: List[DestinationRecommendation]
+
+class ItineraryRequest(BaseModel):
+    destination: str
+    days: int = Field(gt=0, le=30)
+    people: int = Field(gt=0, le=50)
+    budget: float = Field(gt=0)
+
+
+class ItineraryResponse(BaseModel):
+    message: str
+    destination: str
+    total_days: int
+    itinerary: List[dict]

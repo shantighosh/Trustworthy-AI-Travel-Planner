@@ -1,6 +1,7 @@
 
 import pandas as pd
 from pathlib import Path
+import math
 
 
 class RecommendationEngine:
@@ -28,7 +29,10 @@ class RecommendationEngine:
             "rating",
             "duration_hours",
             "weather_score",
-            "rain_risk_score"
+            "rain_risk_score",
+            "latitude",
+            "longitude",
+            "month"
         ]
 
         missing = [
@@ -42,6 +46,10 @@ class RecommendationEngine:
             )
 
         print("Destination dataset loaded successfully!")
+
+    # ==========================================
+    # DESTINATION RECOMMENDATION
+    # ==========================================
 
     def recommend_destinations(
         self,
@@ -68,23 +76,16 @@ class RecommendationEngine:
 
         data = self.df.copy()
 
-        # Select the requested month's weather data
-        if month is not None:
-            data = data[data["month"] == month]
-
-        # Remove repeated monthly rows for each destination
-        data = data.drop_duplicates(
-            subset=["destination_id"]
-        )
-
-        # Convert important columns into numbers
         numeric_columns = [
             "average_budget_inr",
             "destination_score",
             "rating",
             "duration_hours",
             "weather_score",
-            "rain_risk_score"
+            "rain_risk_score",
+            "latitude",
+            "longitude",
+            "month"
         ]
 
         for col in numeric_columns:
@@ -94,18 +95,22 @@ class RecommendationEngine:
 
         data = data.dropna(subset=numeric_columns)
 
+        if month is not None:
+            data = data[data["month"] == month]
+
+        data = data.drop_duplicates(
+            subset=["destination_id"]
+        )
+
         # Estimate total destination budget
-        # Assumption: average_budget_inr is per person
         data["estimated_total_cost"] = (
             data["average_budget_inr"] * people
         )
 
-        # Filter according to user budget
         data = data[
             data["estimated_total_cost"] <= budget
         ]
 
-        # Keep attractions that can fit into the trip
         available_hours = days * 6
 
         data = data[
@@ -170,7 +175,6 @@ class RecommendationEngine:
             + data["weather_score_part"]
         )
 
-        # Sort highest score first
         data = data.sort_values(
             by="recommendation_score",
             ascending=False
@@ -183,19 +187,25 @@ class RecommendationEngine:
         for _, row in results.iterrows():
 
             recommendations.append({
-                "destination": row["destination"],
-                "state": row["state"],
-                "category": row["category"],
+                "destination": str(row["destination"]),
+                "state": str(row["state"]),
+                "category": str(row["category"]),
                 "estimated_budget": round(
                     row["estimated_total_cost"], 2
                 ),
-                "rating": row["rating"],
-                "visit_duration_hours": row["duration_hours"],
+                "rating": float(row["rating"]),
+                "visit_duration_hours": float(
+                    row["duration_hours"]
+                ),
                 "destination_score": round(
                     row["recommendation_score"], 2
                 ),
-                "weather_score": row["weather_score"],
-                "rain_risk_score": row["rain_risk_score"]
+                "weather_score": float(row["weather_score"]),
+                "rain_risk_score": float(
+                    row["rain_risk_score"]
+                ),
+                "latitude": float(row["latitude"]),
+                "longitude": float(row["longitude"])
             })
 
         return {
@@ -204,8 +214,191 @@ class RecommendationEngine:
             "recommendations": recommendations
         }
 
+    # ==========================================
+    # ITINERARY GENERATION
+    # ==========================================
 
-# Test the recommendation engine
+    def generate_itinerary(
+        self,
+        destination,
+        days,
+        people,
+        budget
+    ):
+
+        if days <= 0 or people <= 0 or budget <= 0:
+            raise ValueError(
+                "Days, people and budget must be positive."
+            )
+
+        data = self.df.copy()
+
+        # Convert required columns into numbers
+        numeric_columns = [
+            "latitude",
+            "longitude",
+            "duration_hours",
+            "average_budget_inr"
+        ]
+
+        for col in numeric_columns:
+            data[col] = pd.to_numeric(
+                data[col], errors="coerce"
+            )
+
+        data = data.dropna(
+            subset=numeric_columns + ["destination"]
+        )
+
+        # Remove extra spaces from destination names
+        data["destination"] = (
+            data["destination"].astype(str).str.strip()
+        )
+
+        # Keep one record for each attraction
+        data = data.drop_duplicates(
+            subset=["destination_id"]
+        )
+
+        # Find the destination selected by the user
+        selected = data[
+            data["destination"].str.lower()
+            == destination.strip().lower()
+        ]
+
+        if selected.empty:
+            raise ValueError(
+                "Selected destination was not found."
+            )
+
+        main_place = selected.iloc[0]
+
+        main_lat = float(main_place["latitude"])
+        main_lon = float(main_place["longitude"])
+
+        # Calculate distance between two places
+        def calculate_distance(lat1, lon1, lat2, lon2):
+
+            earth_radius = 6371
+
+            lat1 = math.radians(lat1)
+            lon1 = math.radians(lon1)
+            lat2 = math.radians(lat2)
+            lon2 = math.radians(lon2)
+
+            dlat = lat2 - lat1
+            dlon = lon2 - lon1
+
+            a = (
+                math.sin(dlat / 2) ** 2
+                + math.cos(lat1)
+                * math.cos(lat2)
+                * math.sin(dlon / 2) ** 2
+            )
+
+            c = 2 * math.atan2(
+                math.sqrt(a),
+                math.sqrt(1 - a)
+            )
+
+            return earth_radius * 2 * math.atan2(
+                math.sqrt(a),
+                math.sqrt(1 - a)
+            )
+
+        # Calculate distance from selected destination
+        data["distance_from_selected"] = data.apply(
+            lambda row: calculate_distance(
+                main_lat,
+                main_lon,
+                float(row["latitude"]),
+                float(row["longitude"])
+            ),
+            axis=1
+        )
+        # Update selected place with calculated distance
+        main_place = data.loc[main_place.name]
+        # Find nearby places within 100 km
+        nearby = data[
+            (data["distance_from_selected"] <= 100)
+            & (
+                data["destination"].str.lower()
+                != destination.strip().lower()
+            )
+        ]
+
+        nearby = nearby.sort_values(
+            by="distance_from_selected"
+        )
+
+        # Start with selected destination
+        places = [main_place]
+
+        # Add nearby attractions
+        for _, row in nearby.head(days * 3).iterrows():
+            places.append(row)
+
+        # Create day-wise itinerary
+        itinerary = []
+
+        current_day_places = []
+        current_hours = 0
+        day_number = 1
+
+        for place in places:
+
+            duration = float(place["duration_hours"])
+
+            # Maximum planned visiting time: 6 hours per day
+            if (
+                current_day_places
+                and current_hours + duration > 6
+            ):
+
+                itinerary.append({
+                    "day": day_number,
+                    "places": current_day_places
+                })
+
+                day_number += 1
+                current_day_places = []
+                current_hours = 0
+
+            if day_number > days:
+                break
+
+            current_day_places.append({
+                "place": str(place["destination"]),
+                "state": str(place["state"]),
+                "duration_hours": duration,
+                "distance_km": round(
+                    float(place["distance_from_selected"]), 2
+                ),
+                "latitude": float(place["latitude"]),
+                "longitude": float(place["longitude"])
+            })
+
+            current_hours += duration
+
+        # Add the last day's places
+        if current_day_places:
+            itinerary.append({
+                "day": day_number,
+                "places": current_day_places
+            })
+
+        return {
+            "message": "Itinerary generated successfully!",
+            "destination": destination,
+            "total_days": days,
+            "itinerary": itinerary
+        }
+
+
+# ==========================================
+# TEST THE RECOMMENDATION ENGINE
+# ==========================================
+
 if __name__ == "__main__":
 
     engine = RecommendationEngine()
@@ -226,10 +419,17 @@ if __name__ == "__main__":
     print("Total destinations found:", result["total_found"])
 
     for item in result["recommendations"]:
+
         print("\nDestination:", item["destination"])
         print("State:", item["state"])
         print("Category:", item["category"])
         print("Estimated budget:", item["estimated_budget"])
         print("Rating:", item["rating"])
-        print("Visit duration:", item["visit_duration_hours"], "hours")
+        print(
+            "Visit duration:",
+            item["visit_duration_hours"],
+            "hours"
+        )
         print("Recommendation score:", item["destination_score"])
+        print("Latitude:", item["latitude"])
+        print("Longitude:", item["longitude"])

@@ -6,7 +6,9 @@ from src.recommendation_engine import RecommendationEngine
 
 from backend.schemas import (
     RecommendationRequest,
-    RecommendationResponse
+    RecommendationResponse,
+     ItineraryRequest,
+    ItineraryResponse
 )
 
 # Import authentication router
@@ -102,7 +104,9 @@ def get_recommendations(request: RecommendationRequest):
                 ),
                 "destination_score": float(item["destination_score"]),
                 "weather_score": float(item["weather_score"]),
-                "rain_risk_score": float(item["rain_risk_score"])
+                "rain_risk_score": float(item["rain_risk_score"]),
+                "latitude": float(item["latitude"]),
+                "longitude": float(item["longitude"])
             })
 
         return {
@@ -123,4 +127,44 @@ def get_recommendations(request: RecommendationRequest):
         raise HTTPException(
             status_code=500,
             detail="An internal error occurred while generating recommendations."
+        )
+    
+# ==========================================
+# ITINERARY GENERATION API
+# ==========================================
+
+@app.post(
+    "/api/itinerary",
+    response_model=ItineraryResponse
+)
+def create_itinerary(request: ItineraryRequest):
+
+    if engine is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Recommendation engine is not available."
+        )
+
+    try:
+        result = engine.generate_itinerary(
+            destination=request.destination,
+            days=request.days,
+            people=request.people,
+            budget=request.budget
+        )
+
+        return result
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception as error:
+        print("Itinerary API error:", error)
+
+        raise HTTPException(
+            status_code=500,
+            detail="An error occurred while generating the itinerary."
         )

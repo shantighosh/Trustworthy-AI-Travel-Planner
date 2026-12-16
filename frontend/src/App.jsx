@@ -4,6 +4,7 @@ import "./App.css";
 
 import Login from "./Login";
 import Register from "./Register";
+import MapView from "./MapView";
 
 const API_URL = "http://127.0.0.1:8000";
 
@@ -44,10 +45,16 @@ function App() {
   const [interests, setInterests] = useState(["beach", "adventure"]);
   const [topN, setTopN] = useState(5);
 
+  // Recommendation states
   const [recommendations, setRecommendations] = useState([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Itinerary states
+  const [itinerary, setItinerary] = useState(null);
+  const [itineraryLoading, setItineraryLoading] = useState(false);
+  const [itineraryError, setItineraryError] = useState("");
 
   const months = [
     "January", "February", "March", "April",
@@ -73,6 +80,8 @@ function App() {
     setRecommendations([]);
     setMessage("");
     setError("");
+    setItinerary(null);
+    setItineraryError("");
     setPage("login");
   }
 
@@ -98,6 +107,8 @@ function App() {
     setError("");
     setMessage("");
     setRecommendations([]);
+    setItinerary(null);
+    setItineraryError("");
 
     const requestData = {
       budget: Number(budget),
@@ -151,6 +162,60 @@ function App() {
     }
   }
 
+  // Generate itinerary for selected destination
+  async function handleCreateItinerary(destination) {
+
+    setItineraryLoading(true);
+    setItinerary(null);
+    setItineraryError("");
+
+    const requestData = {
+      destination: destination,
+      days: Number(days),
+      people: Number(people),
+      budget: Number(budget)
+    };
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/itinerary`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(requestData)
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || "Unable to generate itinerary."
+        );
+      }
+
+      setItinerary(data);
+
+      setTimeout(() => {
+        document.getElementById("itinerary-section")?.scrollIntoView({
+          behavior: "smooth"
+        });
+      }, 100);
+
+    } catch (err) {
+      setItineraryError(
+        err.message.includes("Failed to fetch")
+          ? "Cannot connect to backend. Please check whether FastAPI is running."
+          : err.message
+      );
+
+    } finally {
+      setItineraryLoading(false);
+    }
+  }
+
   // Format Indian currency
   function formatMoney(amount) {
     return Number(amount).toLocaleString("en-IN", {
@@ -158,37 +223,35 @@ function App() {
     });
   }
 
+  // Display login page
+  if (page === "login") {
+    return (
+      <Login
+        onLogin={handleLogin}
+        onSwitchToRegister={() => setPage("register")}
+      />
+    );
+  }
 
-// Display login page
-if (page === "login") {
-  return (
-    <Login
-      onLogin={handleLogin}
-      onSwitchToRegister={() => setPage("register")}
-    />
-  );
-}
+  // Display registration page
+  if (page === "register") {
+    return (
+      <Register
+        onRegister={handleRegister}
+        onSwitchToLogin={() => setPage("login")}
+      />
+    );
+  }
 
-// Display registration page
-if (page === "register") {
-  return (
-    <Register
-      onRegister={handleRegister}
-      onSwitchToLogin={() => setPage("login")}
-    />
-  );
-}
-
-// If no user is logged in, show login
-if (!user) {
-  return (
-    <Login
-      onLogin={handleLogin}
-      onSwitchToRegister={() => setPage("register")}
-    />
-  );
-}
-
+  // If no user is logged in, show login
+  if (!user) {
+    return (
+      <Login
+        onLogin={handleLogin}
+        onSwitchToRegister={() => setPage("register")}
+      />
+    );
+  }
 
   // TravelWise homepage after login
   return (
@@ -206,6 +269,7 @@ if (!user) {
           <a href="#home">Home</a>
           <a href="#planner">Plan Trip</a>
           <a href="#results">Recommendations</a>
+          <a href="#itinerary-section">Itinerary</a>
           <a href="#about">About</a>
         </div>
 
@@ -406,76 +470,113 @@ if (!user) {
         )}
 
         {recommendations.length > 0 && (
-          <div className="recommendation-grid">
+          <>
 
-            {recommendations.map((place, index) => (
-              <div className="destination-card" key={index}>
+            {/* Recommendation cards */}
+            <div className="recommendation-grid">
 
-                <div className="destination-number">
-                  DESTINATION {index + 1}
+              {recommendations.map((place, index) => (
+                <div className="destination-card" key={index}>
+
+                  <div className="destination-number">
+                    DESTINATION {index + 1}
+                  </div>
+
+                  <div className="destination-content">
+
+                    <span className="destination-category">
+                      {place.category}
+                    </span>
+
+                    <h3>{place.destination}</h3>
+                    <p>📍 {place.state}</p>
+
+                    <div className="destination-details">
+
+                      <div>
+                        <small>Estimated Budget</small>
+                        <strong>
+                          ₹{formatMoney(place.estimated_budget)}
+                        </strong>
+                      </div>
+
+                      <div>
+                        <small>Rating</small>
+                        <strong>⭐ {place.rating}</strong>
+                      </div>
+
+                      <div>
+                        <small>Visit Duration</small>
+                        <strong>{place.visit_duration_hours} hours</strong>
+                      </div>
+
+                    </div>
+
+                    <div className="score-section">
+
+                      <div className="score-heading">
+                        <span>Recommendation Score</span>
+                        <strong>{place.destination_score}</strong>
+                      </div>
+
+                      <div className="score-track">
+                        <div
+                          className="score-fill"
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              Math.max(0, Number(place.destination_score))
+                            )}%`
+                          }}
+                        ></div>
+                      </div>
+
+                    </div>
+
+                    <div className="weather-details">
+                      <span>Weather: {place.weather_score}</span>
+                      <span>Rain Risk: {place.rain_risk_score}</span>
+                    </div>
+
+                    {/* Create Itinerary Button */}
+                    <button
+                      className="submit-button"
+                      type="button"
+                      onClick={() => handleCreateItinerary(place.destination)}
+                      disabled={itineraryLoading}
+                    >
+                      {itineraryLoading
+                        ? "Creating Itinerary..."
+                        : "🗓 Create Itinerary"}
+                    </button>
+
+                  </div>
                 </div>
+              ))}
 
-                <div className="destination-content">
+            </div>
 
-                  <span className="destination-category">
-                    {place.category}
-                  </span>
+            {/* Destination Map */}
+            <div className="map-section">
 
-                  <h3>{place.destination}</h3>
-                  <p>📍 {place.state}</p>
+              <div className="section-heading">
+                <span className="section-tag">
+                  DESTINATION LOCATIONS
+                </span>
 
-                  <div className="destination-details">
+                <h2>Explore Destinations on Map</h2>
 
-                    <div>
-                      <small>Estimated Budget</small>
-                      <strong>
-                        ₹{formatMoney(place.estimated_budget)}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <small>Rating</small>
-                      <strong>⭐ {place.rating}</strong>
-                    </div>
-
-                    <div>
-                      <small>Visit Duration</small>
-                      <strong>{place.visit_duration_hours} hours</strong>
-                    </div>
-
-                  </div>
-
-                  <div className="score-section">
-
-                    <div className="score-heading">
-                      <span>Recommendation Score</span>
-                      <strong>{place.destination_score}</strong>
-                    </div>
-
-                    <div className="score-track">
-                      <div
-                        className="score-fill"
-                        style={{
-                          width: `${Math.min(
-                            100,
-                            Math.max(0, Number(place.destination_score))
-                          )}%`
-                        }}
-                      ></div>
-                    </div>
-
-                  </div>
-
-                  <div className="weather-details">
-                    <span>Weather: {place.weather_score}</span>
-                    <span>Rain Risk: {place.rain_risk_score}</span>
-                  </div>
-
-                </div>
+                <p>
+                  View the geographical locations of your recommended
+                  destinations. Click on a marker to see destination details.
+                </p>
               </div>
-            ))}
 
-          </div>
+              <MapView recommendations={recommendations} />
+
+            </div>
+
+          </>
         )}
 
         {!loading && !error && !message && (
@@ -490,6 +591,104 @@ if (!user) {
           <div className="empty-results">
             <h3>No matching destinations found.</h3>
             <p>Try changing your budget or travel preferences.</p>
+          </div>
+        )}
+
+      </section>
+
+      {/* Itinerary Section */}
+      <section className="results-section" id="itinerary-section">
+
+        <div className="section-heading">
+          <span className="section-tag">YOUR TRAVEL PLAN</span>
+          <h2>Day-Wise Travel Itinerary</h2>
+          <p>
+            Generate a travel schedule for your selected destination
+            and nearby attractions.
+          </p>
+        </div>
+
+        {itineraryLoading && (
+          <div className="status-message">
+            Creating your day-wise itinerary...
+          </div>
+        )}
+
+        {itineraryError && (
+          <div className="error-message">
+            <h3>Itinerary generation failed</h3>
+            <p>{itineraryError}</p>
+          </div>
+        )}
+
+        {itinerary && (
+          <div className="itinerary-container">
+
+            <div className="success-message">
+              {itinerary.message}
+            </div>
+
+            <h3>
+              Your trip to {itinerary.destination}
+            </h3>
+
+            <p>
+              Planned duration: {itinerary.total_days} days
+            </p>
+
+            {itinerary.itinerary.length === 0 && (
+              <p>
+                No suitable nearby attractions were found for this itinerary.
+              </p>
+            )}
+
+            <div className="itinerary-grid">
+
+              {itinerary.itinerary.map((dayPlan) => (
+                <div className="destination-card" key={dayPlan.day}>
+
+                  <div className="destination-number">
+                    DAY {dayPlan.day}
+                  </div>
+
+                  <div className="destination-content">
+
+                    <h3>Places to Visit</h3>
+
+                    {dayPlan.places.map((place, index) => (
+                      <div
+                        className="itinerary-place"
+                        key={`${place.place}-${index}`}
+                      >
+
+                        <h4>{index + 1}. {place.place}</h4>
+
+                        <p>📍 {place.state}</p>
+
+                        <p>
+                          Visit Duration: {place.duration_hours} hours
+                        </p>
+
+                        <p>
+                          Distance from selected destination:{" "}
+                          {place.distance_km} km
+                        </p>
+
+                      </div>
+                    ))}
+
+                  </div>
+
+                </div>
+              ))}
+
+            </div>
+
+            <p className="itinerary-note">
+              Note: Distances are approximate straight-line distances.
+              Travel time, road routes and actual expenses are not yet included.
+            </p>
+
           </div>
         )}
 

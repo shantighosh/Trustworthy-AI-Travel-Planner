@@ -628,3 +628,36 @@ html {
     max-width: none;
   }
 }
+
+/* Destination Map Section */
+.map-section {
+  margin-top: 55px;
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 18px;
+}
+
+.map-section .section-heading {
+  margin-bottom: 25px;
+}
+
+.map-container {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 15px;
+  border: 1px solid #e5e7eb;
+}
+
+/* Map popup styling */
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+}
+
+.leaflet-popup-content h3 {
+  margin-bottom: 8px;
+  color: #1e3a8a;
+}
+
+.leaflet-popup-content p {
+  margin: 5px 0;
+}
