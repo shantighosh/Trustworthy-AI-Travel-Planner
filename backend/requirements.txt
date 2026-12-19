@@ -1,5 +1,6 @@
 passlib[bcrypt]
 python-jose[cryptography]
+email-validator
 fastapi
 uvicorn[standard]
 pydantic
