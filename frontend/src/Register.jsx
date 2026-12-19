@@ -2,8 +2,8 @@
 import { useState } from "react";
 import "./Auth.css";
 
-const API_URL = "http://127.0.0.1:8000";
-
+//const API_URL = "http://127.0.0.1:8000";
+const API_URL = import.meta.env.VITE_API_URL;
 function Register({ onRegister, onSwitchToLogin }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
